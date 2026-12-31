@@ -35,3 +35,12 @@ strong{background:linear-gradient(#130222,#490448,#170526);color:#eee;border:4px
 strong.locked{filter:none;color:gold;animation:stop .26s ease-out;-webkit-text-stroke:2px #fff7c1}
 @keyframes stop{from{transform:scale(1.55);filter:brightness(2)}}
 
+#card{--x:32%;--y:22%;isolation:isolate;box-shadow:0 0 5px white,0 0 16px #ffdd66,0 0 42px #ff70d697}
+#card i{background:repeating-linear-gradient(119deg,#ff28aa,#ffcf32,#69ff80,#2eefff,#957cff,#ff28aa 26%) var(--x) var(--y)/230% 230%;mix-blend-mode:color-dodge;opacity:.46;animation:glitter 4s ease-in-out infinite alternate;mask-image:linear-gradient(white 45%,#fff9 56%,#fff1 59%,#fff1 95%,white)}
+#card:hover i{animation:none;opacity:.62}
+#card:before,#card:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
+#card:before{background:radial-gradient(ellipse at var(--x) var(--y),#fff 0%,#fffff799 5%,#a7eaff55 12%,transparent 30%),repeating-linear-gradient(43deg,#fff5 0 1px,transparent 1px 4px);mix-blend-mode:screen;mask-image:linear-gradient(#fff,#fffa 47%,transparent 58%)}
+#card:after{background:linear-gradient(115deg,transparent 38%,#77fdff77 42%,#fff 44%,#fff7 45%,#ffeaff22 48%,transparent 50%,#fff9 51%,transparent 52%) 100% 0/320% 100%;mix-blend-mode:screen;animation:shine 3.3s ease-in-out infinite;mask-image:linear-gradient(#fff 40%,#fff7 55%,#fff2 60%,#fff2 93%,white)}
+#card .stars{position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:screen}
+@keyframes glitter{from{background-position:0 20%}to{background-position:100% 75%}}
+.calm #card:after,.calm #card .stars{display:none}

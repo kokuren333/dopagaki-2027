@@ -113,3 +113,33 @@ function spin(power){
 }
 
 
+const glitter=document.createElement('canvas')
+glitter.className='stars'
+glitter.width=560;glitter.height=800
+card.append(glitter)
+const g=glitter.getContext('2d')
+const sparks=Array.from({length:120},(_,j)=>({
+ x:Math.random()*560,y:j<90?Math.random()*448:Math.random()*800,
+ phase:Math.random()*6.28,speed:1.8+Math.random()*3,size:j%4?5:19+Math.random()*19
+}))
+for(const s of sparks)if(s.y>448)s.x=s.x<280?9:551
+function sparkle(t){
+ requestAnimationFrame(sparkle)
+ if($('back').hidden||calm.checked||document.hidden)return
+ g.clearRect(0,0,560,800)
+ for(const s of sparks){
+ const f=Math.sin(t*.001*s.speed+s.phase)
+ if(f<.66)continue
+ const r=s.size*(f-.66)*3
+ g.save();g.translate(s.x,s.y);g.rotate(.24*f)
+ const light=g.createRadialGradient(0,0,0,0,0,r)
+ light.addColorStop(0,'white');light.addColorStop(.24,'#fff393af');light.addColorStop(1,'#ffc61700')
+ g.fillStyle=light;g.fillRect(-r,-r,r*2,r*2)
+ g.fillStyle='white';g.beginPath()
+ for(let k=0;k<4;k++){
+ g.lineTo(r,0);g.quadraticCurveTo(0,0,0,r);g.rotate(Math.PI/2)
+ }
+ g.fill();g.restore()
+ }
+}
+requestAnimationFrame(sparkle)
