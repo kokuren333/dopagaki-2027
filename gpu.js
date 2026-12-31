@@ -277,7 +277,7 @@
     let last = -1;
     function tick(ms) {
       requestAnimationFrame(tick);
-      if (!width || !height) return;
+      if (!width || !height || document.body.classList.contains('stopped')) return;
       const time = ms / 1000;
       const lite = canvas.dataset.renderer === 'canvas2d';
       if (!dirty && (reduced.matches || time - last < (lite || mode === 'idle' || time-burst>3 && mode === 'result' ? .03 : .014))) return;

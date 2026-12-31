@@ -309,7 +309,7 @@
   const calm=()=>document.body?.classList.contains('calm');
   function frame(ms){
     ctx.clearRect(-w/2,-h/2,w,h);
-    if(calm())jobs.length=0;
+    if(calm()||document.body.classList.contains('stopped'))jobs.length=0;
     for(let i=0;i<jobs.length;){
       const job=jobs[i],t=max(0,(ms-job.start)/job.length);
       if(t>=1){jobs.splice(i,1);continue;}

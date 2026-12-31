@@ -1,0 +1,51 @@
+#grid button.bonus{animation:none}
+#grid button.bonus[data-tier=gold]{box-shadow:0 0 0 2px #ffac00,0 0 12px gold}
+#grid button.bonus[data-tier=prism]{border-color:transparent;background:linear-gradient(var(--hue),var(--hue)) padding-box,linear-gradient(140deg,#ff68c3,#fff986,#84ffee,#be87ff) border-box;box-shadow:0 0 14px #ffaaff}
+#grid .bonus[data-tier=prism] b{font-size:clamp(9px,min(2.4vw,1.7svh),16px)}
+#grid button div{border-radius:8%;clip-path:inset(0 round 8%)}
+#grid button.sealed{position:relative;background:none!important;box-shadow:none;border-color:transparent;overflow:visible;transform:none}
+#grid button.sealed:after{content:none}
+.sealed>*{pointer-events:none}
+.sealed strong{display:block;border-radius:9px;background:var(--hue);overflow:hidden;box-shadow:0 0 0 2px #fff7ad,0 0 14px #ffbf40;opacity:0}
+.sealed em{position:absolute;inset:0;display:block;will-change:transform}
+.sealed .pouch,.sealed .cap{background:url(pack.webp) center/100% 91% no-repeat,repeating-linear-gradient(90deg,#fff4a1 0 2px,#ad610f 2px 3px);border:1px solid #ffea7f}
+.sealed .cap{clip-path:polygon(0 0,100% 0,100% 17%,85% 15%,71% 19%,59% 15%,43% 20%,34% 16%,25% 18%,0 15%)}
+.sealed .pouch{clip-path:polygon(0 14%,25% 17%,34% 15%,43% 19%,59% 14%,71% 18%,85% 14%,100% 16%,100% 100%,0 100%)}
+#grid .nextPack{z-index:2;filter:drop-shadow(0 0 7px gold)}
+#grid .nextPack:not(.ripping){transform:translateY(-4%) scale(1.09);transition:transform .13s}
+#grid .nextPack[data-tier=prism]{filter:drop-shadow(0 0 9px cyan) drop-shadow(0 0 5px magenta)}
+.ripping .zip{bottom:auto;top:16%;height:3%;background:white;box-shadow:0 0 9px 4px #ffbc22;transform-origin:left;animation:ripZip .23s both}
+.ripping .cap{animation:ripCap .49s .09s both}
+.ripping .pouch{animation:ripDrop .46s .11s both}
+.ripping strong{animation:riseCard .49s .08s both}
+.ripping .spray{background:repeating-conic-gradient(transparent 0 20deg,#ffeba3 20deg 23deg);mask-image:radial-gradient(ellipse,transparent 32%,black 43%,transparent 62%);animation:ripSpray .4s .09s both}
+@keyframes ripZip{from{transform:scaleX(0)}65%{transform:scaleX(1.15)}to{opacity:0}}
+@keyframes ripCap{to{transform:translate(calc(55% * var(--side)),-85%) rotate(calc(52deg * var(--side)));opacity:0}}
+@keyframes ripDrop{30%{transform:translateY(22%)}to{transform:translateY(86%) rotate(calc(-12deg * var(--side)));opacity:0}}
+@keyframes riseCard{0%{opacity:0;transform:translateY(14%) scale(.86)}52%{opacity:1;transform:translateY(-19%) scale(1.16);filter:brightness(1.55)}to{opacity:1;transform:none}}
+@keyframes ripSpray{from{transform:scale(.6)}to{transform:scale(2.4);opacity:0}}
+#card,#print,#photo{border-radius:6% / 4.2%}
+#card{clip-path:none}
+#card canvas,#card i,#card:before,#card:after{border-radius:inherit}
+@keyframes throb{from{filter:brightness(1)}to{filter:brightness(1.35) drop-shadow(0 0 14px gold)}}
+.stopped :is(#pack,.foil,#pack i,.bank,.drum,.strip){animation-play-state:paused!important}
+.blackout:after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at center,#e8ffff 0 1%,#000 3%);background-color:#000;z-index:50;pointer-events:none;animation:powerdown .24s linear both}
+@keyframes powerdown{
+ 0%{background:#bbfaff;transform:scale(1);box-shadow:0 0 0 150vmax black}
+ 22%{background:white;transform:scale(1,.012);box-shadow:0 0 0 150vmax black}
+ 52%{background:#c7ffff;transform:scale(.018,.01);box-shadow:0 0 0 150vmax black}
+ 64%{background:black;transform:scale(1);box-shadow:0 0 0 150vmax black}
+ 100%{background:black}
+}
+.pulseLED{position:absolute;inset:0;z-index:9;pointer-events:none;animation:ledHit .4s ease-out both}
+@keyframes ledHit{from{box-shadow:inset 0 0 33px 9px currentColor;background:#ffffef77}to{box-shadow:inset 0 0 0 transparent;background:transparent}}
+#card{border-radius:7% / 4.9%;overflow:hidden;isolation:isolate}
+#card canvas,#card i,#card:before,#card:after,#photo{border-radius:7% / 4.9%;clip-path:inset(0 round 7% / 4.9%);-webkit-clip-path:inset(0 round 7% / 4.9%)}
+@keyframes powerdown{
+ 0%{background:linear-gradient(#000 0%,#91ddff 48%,white 50%,#91ddff 52%,#000 100%)}
+ 20%{background:linear-gradient(#000 46%,#aeefff 49.5%,white 50%,#aeefff 50.5%,#000 54%)}
+ 42%{background:radial-gradient(ellipse 45vw .7vh,white,#73ceff 40%,black)}
+ 60%{background:radial-gradient(ellipse 5vw .5vh,white,#73ceff 40%,black)}
+ 76%{background:radial-gradient(circle 3px,white,black)}
+ 100%{background:black}
+}

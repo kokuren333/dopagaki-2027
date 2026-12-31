@@ -19,6 +19,18 @@ $('sound').onclick=()=>{
  window.sfx?.(muted?'mute':'unmute')
 }
 function draw(f,n,i){
+ c.clearRect(0,0,840,1200)
+ c.save()
+ const clip=(x,y,w,h,r)=>{
+  c.beginPath()
+  if(c.roundRect)c.roundRect(x,y,w,h,r)
+  else{
+   c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r)
+   c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r)
+  }
+  c.clip()
+ }
+ clip(0,0,840,1200,59)
  const hue=colors[i]
  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
  function line(str,y,size,col,max=740,stroke=0){
@@ -30,11 +42,14 @@ function draw(f,n,i){
  }
  const gold=c.createLinearGradient(0,0,840,1200)
  ;['#fff5ac','#bb6605','#fffcdc','#ffb01a','#fffaaf','#974300','#fffeba'].forEach((v,k)=>gold.addColorStop(k/6,v))
- rect(0,0,840,1200,gold);rect(16,16,808,1168,hue)
- rect(26,26,788,1148,gold);rect(32,32,776,1136,'#fff7e1')
+ rect(0,0,840,1200,gold);clip(16,16,808,1168,43);rect(16,16,808,1168,hue)
+ clip(26,26,788,1148,33);rect(26,26,788,1148,gold);clip(32,32,776,1136,27);rect(32,32,776,1136,'#fff7e1')
  rect(32,32,776,75,hue)
  line('✦　新春 2027　・　第 '+n+' 番　✦',85,38,'#fff3c1')
+ rect(32,107,776,462,hue)
+ c.save();clip(32,107,776,462,33)
  if(sheet.naturalWidth)c.drawImage(sheet,i%3*418+6,Math.floor(i/3)*418+67,406,260,32,107,776,497)
+ c.restore()
  rect(32,569,776,116,hue);rect(32,569,776,7,gold);rect(32,678,776,7,gold)
  line(f.rank,661,100,'#ffec85',695,13)
  line(f.title,757,53,hue)
@@ -44,6 +59,7 @@ function draw(f,n,i){
  rect(55,1057,730,3,hue)
  line('ラッキーアイテム　'+f.lucky,1110,35,hue)
  line('ドパガキおみくじ　◆　全150種',1153,26,'#805336')
+ c.restore()
  paper.setAttribute('aria-label',[n+'番',f.rank,f.title,f.poem,f.lucky].join('　'))
  $('save').onclick=()=>{
   const modal=$('photos'), img=$('photo')
@@ -116,7 +132,7 @@ function start(count=1){
  document.body.classList.add('busy')
  window.sfx?.('start',power)
  window.fx?.('charge',power)
- const route=window.rush(power,count)
+ const route=window.rush(power,count,music)
  spin(power,route)
  setTimeout(()=>{music.volume=0;$('pack').classList.add('split')},3500)
  setTimeout(()=>{
@@ -197,14 +213,14 @@ function spin(power,route){
  drum.append(strip);bank.append(drum)
  const slot=route.order[k], steps=6+slot*6
  strip.innerHTML=Array.from({length:steps+1},(_,j)=>face((Number(symbols[k])+j)%10)).join('')
- const duration=500*(slot+1)
+ const duration=route.times[slot]
  const travel=-steps*100
  if(route.reverse){
   strip.innerHTML=Array.from(strip.children).reverse().map(el=>el.outerHTML).join('')
   strip.style.transform='translateY('+travel+'%)'
  }
  const path=[{transform:'translateY('+travel+'%)'},{transform:'translateY(0)'}]
- strip.animate(route.reverse?path.reverse():path,{duration,easing:'cubic-bezier(.26,.34,.74,1)'})
+ strip.animate(route.reverse?path.reverse():path,{duration,easing:route.easing})
  setTimeout(()=>{
  drum.classList.add('lit')
  strip.animate([{translate:'0 0'},{translate:'0 8%'},{translate:'0 -3%'},{translate:'0 0'}],{duration:190})
@@ -243,4 +259,5 @@ function sparkle(t){
  }
 }
 requestAnimationFrame(sparkle)
+
 

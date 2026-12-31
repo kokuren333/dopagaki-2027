@@ -2,6 +2,7 @@
 ;(()=>{
  const routes=[
  // title, art, warning, opening, impact, finish, sound, stop order
+ ['超復活',3,'運命始動','comet','rainbow','coins','boot',[0,1,2]],
  ['雷神降臨',0,'電圧上昇','beam','bolt','glass','crack',[0,1,2]],
  ['福槌一閃',1,'一撃入魂','flame','ring','coins','drum',[1,0,2]],
  ['初夢大波',2,'波乗り開始','sakura','comet','sakura','whoosh',[2,1,0]],
@@ -23,7 +24,7 @@
  const art=cinema.firstElementChild,title=cinema.lastElementChild
  let bag=[],last=-1,serial=0
  const pick=a=>a[Math.floor(Math.random()*a.length)]
- window.rush=(power,count)=>{
+ window.rush=(power,count,music)=>{
   const id=++serial
   const at=(time,fn)=>setTimeout(()=>{if(id===serial)fn()},time)
   const sound=name=>window.hit?.(name,power)
@@ -35,35 +36,80 @@
   let ix=pick(bag.filter(n=>n!==last))
   last=ix;bag=bag.filter(n=>n!==ix)
   const [name,pic,warning,opening,slam,end,accent,order]=routes[ix]
-  const reverse=ix===4 || Math.random()<.17
-  const freeze=ix===8 || Math.random()<.15
+  const blackout=ix===0 || (power===1&&Math.random()<.28)
+  const reverse=!blackout&&(ix===5 || Math.random()<.14)
+  const freeze=!blackout&&(ix===9 || Math.random()<.12)
+  const times=blackout?[440,880,1620]:ix===8?[750,1120,1350]:ix===2?[460,840,1520]:[500,1000,1500]
+  const easing=ix===8?'cubic-bezier(.6,0,.87,.5)':reverse?'cubic-bezier(.16,.67,.48,.96)':'cubic-bezier(.26,.34,.74,1)'
+  const body=document.body
+  const gate=()=>{
+   body.classList.add('stopped')
+   music.pause()
+   window.machineLevel(0)
+  }
+  const release=()=>{
+   body.classList.remove('stopped','blackout')
+   music.volume=.09
+   if(!music.muted&&!document.hidden)music.play().catch(()=>{})
+   window.machineLevel(.32)
+  }
+  if(blackout)at(1180,()=>{
+   gate()
+   sound('off')
+   if(!calm())body.classList.add('blackout')
+  })
+  if(freeze)at(1570,()=>{gate();sound('freeze')})
+  if(blackout||freeze)at(1980,release)
+  const flare=(node,color)=>{
+   if(!node||calm())return
+   const led=document.createElement('u')
+   led.className='pulseLED'
+   led.style.color=color
+   node.append(led)
+
+   setTimeout(()=>led.remove(),410)
+  }
   const alarm=power===1 || Math.random()<.28
   const hue=['#b147ff','#ff4a08','#1de4ff','#ffcc11'][pic]
   stage.style.setProperty('--glow',hue)
   stage.style.setProperty('--tilt',pic%2?'6deg':'-6deg')
-  signal.textContent=alarm?'⚡　先 バ レ　⚡':warning
-  title.textContent=name
+  signal.replaceChildren(...Array.from({length:3},()=>document.createElement('span')))
+  title.textContent=''
   art.style.backgroundPosition='center '+pic*100/3+'%'
   seal.textContent=power===1?'極':count===10?'拾':'開'
   sound('arm')
   sound(alarm?'siren':'whoosh')
   fx(opening)
   stage.classList.add('intro')
-  if(alarm)stage.classList.add('alarm')
-  ;[500,1000,1500].forEach((t,j)=>at(t,()=>{
+  if(alarm){
+   stage.classList.add('alarm')
+   ;[0,165,330].forEach(t=>at(t,()=>flare(signal,'#ff4500')))
+  }
+  ;times.forEach((t,j)=>at(t,()=>{
+   if(blackout&&j===2)return
+   flare(document.querySelectorAll('.drum')[order.indexOf(j)],hue)
+   if(!freeze||j!==2){
+    const effects=[['bolt','crack'],['flame','drum'],['sakura','whoosh'],['beam','laser']][pic]
+    if(j===0||j===2){fx(effects[0]);sound(reverse?'reverse':effects[1])}
+   }
    sound(j===2?'stamp':'lock')
-   if(j===1)signal.textContent=reverse?'逆 回 転':freeze?'異 変':warning
+   signal.children[j].classList.add('on')
    if(j===2)fx(freeze?'beam':reverse?'bolt':'ring')
    pulse(document.getElementById('reels'),[{translate:'0 0'},{translate:'0 6px'},{translate:'0 -3px'},{translate:'0 0'}],180)
   }))
   at(1510,()=>{
-   if(freeze){stage.classList.add('frozen');sound('freeze')}
+   if(freeze)stage.classList.add('frozen')
    else if(reverse)sound('reverse')
   })
   at(1990,()=>{
    stage.classList.remove('intro','frozen')
    stage.classList.add('scene')
-   fx(slam);sound(accent)
+   fx(blackout?'rainbow':slam);sound(blackout?'boot':accent)
+   if(blackout){fx('ring');at(2160,()=>sound('jackpot'))}
+   else if(pic===1)at(2210,()=>{fx('coins');sound('rain')})
+   else if(pic===2)at(2310,()=>{fx('sakura');sound('shine')})
+   else if(pic===0)at(2180,()=>{fx('bolt');sound('crack')})
+   else at(2280,()=>{fx('comet');sound('laser')})
    if(freeze)sound('shatter')
   })
   let pushed=false
@@ -74,6 +120,9 @@
    stage.classList.add('stamped')
    fx(pic===0?'glass':pic===1?'flame':pic===2?'sakura':'ring')
    sound('stamp')
+   flare(stage,hue)
+   const pack=document.getElementById('pack')
+   pulse(pack,[{translate:'0 0'},{translate:'0 -22px'},{translate:'6px 4px'},{translate:'-5px 0'},{translate:'0 0'}],195)
    if(!calm())navigator.vibrate?.(28)
   }
   push.onclick=press
@@ -90,6 +139,6 @@
    sound(power===1?'jackpot':end==='coins'?'rain':end==='glass'?'shatter':'shine')
   })
   at(4350,()=>{if(power===1)fx('rainbow')})
-  return {order,reverse,freeze}
+  return {order,reverse,freeze,times,easing}
  }
 })()

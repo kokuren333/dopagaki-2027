@@ -1,8 +1,10 @@
 #stage{position:fixed;inset:0;pointer-events:none;z-index:6;display:grid;place-items:center;overflow:hidden}
 #stage>*{display:none;position:absolute}
-#stage.intro .signal{display:block;top:19%;font:1000 italic min(8vw,6vh) system-ui;letter-spacing:.12em;padding:.1em .7em;color:#fff6b1;background:linear-gradient(90deg,transparent,#180520e6 15% 85%,transparent);text-shadow:0 3px #830400,0 0 13px var(--glow);border-block:2px solid #ffed92;animation:slam .32s both}
-#stage.alarm.intro{box-shadow:inset 0 0 55px #ff2600}
-#stage.alarm .signal{background:repeating-linear-gradient(118deg,#aa0014 0 13px,#810004 13px 26px);border:3px solid gold;transform:skew(-8deg)}
+#stage.intro .signal{display:flex;gap:1.7vw;top:23%;padding:7px 17px;border-radius:44px;background:linear-gradient(#240f26,#060512);border:2px solid #f9ce71;box-shadow:inset 0 4px #0b0008,0 3px 0 #67290e;overflow:hidden}
+.signal span{width:min(5vw,3.3vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 25%,#fff9,#621524 25%,#270526 70%);border:1px solid #a07350}
+.signal span.on,.alarm .signal span{background:radial-gradient(circle at 40% 35%,white 7%,#fff890 19%,var(--glow) 63%,#520212);box-shadow:0 0 14px var(--glow)}
+#stage.alarm.intro{box-shadow:inset 0 0 65px #ff2600}
+#stage.alarm .signal{--glow:red;border-color:#ffe098;box-shadow:0 0 28px red}
 #stage.scene .cinema{display:block;top:29%;width:112vw;height:min(51vw,37vh);transform:rotate(var(--tilt));box-shadow:0 0 45px var(--glow);animation:swoop .95s both}
 .cinema div{position:absolute;inset:0;border-block:6px solid #fff79e;background:url(rush.webp) center/100% 400%;box-shadow:0 3px 0 #a55200,inset 0 0 24px #460700}
 .cinema span{position:absolute;bottom:-.62em;left:0;right:0;font:italic 1000 min(16vw,14vh)/1.15 system-ui;letter-spacing:-.06em;background:linear-gradient(#fffbd5 20%,#ffa519 47%,#fff892 51%,#ffd000 80%);background-clip:text;color:transparent;-webkit-text-stroke:.025em #6a1001;filter:drop-shadow(0 3px #710100) drop-shadow(0 0 6px #fb1700);animation:slam .28s .08s both}

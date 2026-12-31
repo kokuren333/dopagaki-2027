@@ -13,7 +13,7 @@
       for (let i = 0; i < samples.length; i++) samples[i] = random() * 2 - 1
       // Limit the entire effects mix, leaving room for the pack sound.
       limiter = ctx.createWaveShaper()
-      limiter.curve = Float32Array.from({length: 2049}, (_, i) => .18 * Math.tanh(2.5 * (i / 1024 - 1)))
+      limiter.curve = Float32Array.from({length: 2049}, (_, i) => .26 * Math.tanh(2.5 * (i / 1024 - 1)))
       output = ctx.createGain()
       output.gain.value = muted ? 0 : 1
       limiter.connect(output).connect(ctx.destination)
@@ -71,6 +71,18 @@
       sweep(t,.105,345,68,.26*weight,'triangle')
     }
     switch (name) {
+      case 'off':
+        air(0,.024,7500,320,.85)
+        sweep(0,.085,1560,81,.54,'triangle')
+        sweep(.012,.158,940,39,.72)
+        sweep(.044,.116,240,33,.48,'sine')
+        sweep(.07,.115,3750,710,.13)
+        break
+      case 'boot':
+        thud(0,1.15)
+        air(0,.35,400,9300,.55,0,.055)
+        for (const v of [-1,1])sweep(0,.42,140,3200+v*120,.2,'triangle',v*.8,.12)
+        break
       case 'siren':
         for (let i=0;i<3;i++) {
           const t=i*.165
@@ -132,6 +144,10 @@
           sweep(.192,.84,3940+side*14,3900,.068,'sine',side*.63)
         }
         thud(.192,.9)
+        break
+      case 'tear':
+        for(let j=0;j<9;j++)air(j*.012,.038,2600+460*j,700,.36,j*.16-.65)
+        sweep(.084,.096,1160,320,.14,'triangle')
         break
       case 'pop':
         sweep(0,.129,280+110*p,1200+880*p,.27,'sine',random()-.5,.032)

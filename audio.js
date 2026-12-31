@@ -21,6 +21,11 @@
     return comp
   }
   let bus
+  window.machineLevel = value=>{
+    if(!master)return
+    master.gain.cancelScheduledValues(ctx.currentTime)
+    master.gain.setTargetAtTime(muted?0:value,ctx.currentTime,.004)
+  }
   function play(action, power = .5) {
     if (action === 'mute' || action === 'unmute') {
       muted = action === 'mute'
@@ -82,6 +87,7 @@
       coin(0, 1050 + rand() * 780, .046, rand() - .5)
     }
     if (action === 'start') {
+      window.machineLevel(.48)
       for (const src of voices) src.stop(now)
       slam(0, .85)
       // Pull tab, rip across the foil, then engage the reel.
@@ -120,6 +126,7 @@
       }
     }
     if (action === 'reveal') {
+      window.machineLevel(.65)
       slam(0, 1.35)
       sweep(0, 1.54, 6100, 310, .64, 'noise')
       sweep(.035, .67, 310, 2740, .26, 'triangle')
