@@ -15,6 +15,7 @@ calm.onchange()
 $('sound').onclick=()=>{
  muted=!muted; music.muted=muted;if(!muted)playMusic()
  $('sound').querySelector('span').textContent=muted?'OFF':'ON'
+ window.hit?.(muted?'mute':'unmute')
  window.sfx?.(muted?'mute':'unmute')
 }
 function draw(f,n,i){
@@ -100,8 +101,8 @@ function showBatch(cards){
   btn.innerHTML='<span>第'+n+'番</span><div style="background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%"></div><b>'+f.rank+'</b>'
   btn.onclick=()=>showOne(entry,true)
   $('grid').append(btn)
-  setTimeout(()=>{if(!$('batch').hidden)window.sfx?.('tick',entry.power)},k*110)
  })
+ window.bonusShow?.(cards)
 }
 function start(count=1){
  if(busy)return
@@ -115,13 +116,9 @@ function start(count=1){
  document.body.classList.add('busy')
  window.sfx?.('start',power)
  window.fx?.('charge',power)
- spin(power)
- const cut=$('cut')
- setTimeout(()=>{
- cut.textContent=power===1?'超激震!!':power>.7?'激アツ!!':'開運招福'
- cut.classList.add('show')
- },2000)
- setTimeout(()=>{music.volume=0;cut.classList.remove('show');$('pack').classList.add('split')},3500)
+ const route=window.rush(power,count)
+ spin(power,route)
+ setTimeout(()=>{music.volume=0;$('pack').classList.add('split')},3500)
  setTimeout(()=>{
  window.sfx?.('reveal',power)
  window.fx?.('burst',power)
@@ -173,7 +170,7 @@ const reels=document.createElement('div')
 reels.id='reels'
 reels.setAttribute('aria-hidden','true')
 document.body.append(reels)
-function spin(power){
+function spin(power,route){
  if(calm.checked)return
  const digit=()=>String(Math.floor(Math.random()*10))
  const lucky=power===1?'7':power>.7?'5':'3'
@@ -198,13 +195,19 @@ function spin(power){
  const drum=document.createElement('div'),strip=document.createElement('div')
  drum.className='drum';strip.className='strip'
  drum.append(strip);bank.append(drum)
- const steps=6+k*6
+ const slot=route.order[k], steps=6+slot*6
  strip.innerHTML=Array.from({length:steps+1},(_,j)=>face((Number(symbols[k])+j)%10)).join('')
- const duration=500*(k+1)
- strip.animate([{transform:'translateY(-'+steps*100+'%)'},{transform:'translateY(0)'}],{duration,easing:'cubic-bezier(.26,.34,.74,1)'})
+ const duration=500*(slot+1)
+ const travel=-steps*100
+ if(route.reverse){
+  strip.innerHTML=Array.from(strip.children).reverse().map(el=>el.outerHTML).join('')
+  strip.style.transform='translateY('+travel+'%)'
+ }
+ const path=[{transform:'translateY('+travel+'%)'},{transform:'translateY(0)'}]
+ strip.animate(route.reverse?path.reverse():path,{duration,easing:'cubic-bezier(.26,.34,.74,1)'})
  setTimeout(()=>{
  drum.classList.add('lit')
- strip.animate([{transform:'translateY(0)'},{transform:'translateY(8%)'},{transform:'translateY(-3%)'},{transform:'none'}],{duration:190})
+ strip.animate([{translate:'0 0'},{translate:'0 8%'},{translate:'0 -3%'},{translate:'0 0'}],{duration:190})
  },duration)
  }
  setTimeout(()=>reels.replaceChildren(),1990)

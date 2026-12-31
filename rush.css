@@ -1,0 +1,21 @@
+#stage{position:fixed;inset:0;pointer-events:none;z-index:6;display:grid;place-items:center;overflow:hidden}
+#stage>*{display:none;position:absolute}
+#stage.intro .signal{display:block;top:19%;font:1000 italic min(8vw,6vh) system-ui;letter-spacing:.12em;padding:.1em .7em;color:#fff6b1;background:linear-gradient(90deg,transparent,#180520e6 15% 85%,transparent);text-shadow:0 3px #830400,0 0 13px var(--glow);border-block:2px solid #ffed92;animation:slam .32s both}
+#stage.alarm.intro{box-shadow:inset 0 0 55px #ff2600}
+#stage.alarm .signal{background:repeating-linear-gradient(118deg,#aa0014 0 13px,#810004 13px 26px);border:3px solid gold;transform:skew(-8deg)}
+#stage.scene .cinema{display:block;top:29%;width:112vw;height:min(51vw,37vh);transform:rotate(var(--tilt));box-shadow:0 0 45px var(--glow);animation:swoop .95s both}
+.cinema div{position:absolute;inset:0;border-block:6px solid #fff79e;background:url(rush.webp) center/100% 400%;box-shadow:0 3px 0 #a55200,inset 0 0 24px #460700}
+.cinema span{position:absolute;bottom:-.62em;left:0;right:0;font:italic 1000 min(16vw,14vh)/1.15 system-ui;letter-spacing:-.06em;background:linear-gradient(#fffbd5 20%,#ffa519 47%,#fff892 51%,#ffd000 80%);background-clip:text;color:transparent;-webkit-text-stroke:.025em #6a1001;filter:drop-shadow(0 3px #710100) drop-shadow(0 0 6px #fb1700);animation:slam .28s .08s both}
+#stage.ready .push{display:block;pointer-events:auto;top:72%;font:1000 italic min(9vw,6vh) system-ui;background:radial-gradient(ellipse at 50% 0,#fff5bc,#fa4b31 32%,#b60800 68%,#ff4000);color:white;text-shadow:0 3px #710000;border:.15em solid #ffdf76;border-radius:50%;width:4.3em;height:2.1em;box-shadow:0 5px 0 #c67105,0 10px 0 #661003,0 0 30px #ffd532;animation:throb .36s alternate infinite}
+#stage.stamped .seal{display:grid;place-items:center;font:1000 min(34vw,28vh)/1 serif;width:1.42em;height:1.42em;border:.07em double #ffdf86;color:#ffef9e;border-radius:20%;background:#b20700ed;box-shadow:0 0 24px orange;transform:rotate(-13deg);animation:slam .26s both}
+#stage.pause.dark{background:#080016}
+body:has(#stage.frozen) #reels{filter:grayscale(1) contrast(1.4)}
+body:has(#stage.frozen) #pack{filter:grayscale(1)}
+.calm #stage{display:none}
+#reels{z-index:4}
+header{z-index:8}
+@keyframes slam{from{scale:2.5;opacity:0}70%{scale:.92}to{scale:1;opacity:1}}
+@keyframes throb{from{scale:.94}to{scale:1.1}}
+@keyframes swoop{0%{translate:-120% 0}14%{translate:-3% 0}84%{translate:3% 0}100%{translate:120% 0}}
+@media(max-aspect-ratio:1/1){.cinema div{background-size:auto 408%}}
+@media(min-aspect-ratio:2/1){#stage.scene .cinema{height:45vh}}
