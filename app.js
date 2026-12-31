@@ -13,7 +13,7 @@ calm.checked=matchMedia('(prefers-reduced-motion:reduce)').matches
 calm.onchange=()=>document.body.classList.toggle('calm',calm.checked)
 calm.onchange()
 $('sound').onclick=()=>{
- muted=!muted
+ muted=!muted; music.muted=muted;if(!muted)playMusic()
  $('sound').querySelector('span').textContent=muted?'OFF':'ON'
  window.sfx?.(muted?'mute':'unmute')
 }
@@ -49,14 +49,52 @@ function draw(f,n,i){
  const text='第'+n+'番【'+f.rank+'】「'+f.title+'」\n'+f.poem.split('。')[0].slice(0,32)+'。\n#ドパガキおみくじ #おみくじ2027'
  $('share').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text,url:'https://kokuren333.github.io/dopagaki-2027/'})
 }
-function start(){
- if(busy)return
- busy=true
+const music=new Audio('bgm.mp3')
+music.loop=true
+music.volume=.33
+function playMusic(){if(!muted)music.play().catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)music.pause()
+ else if(!muted && music.currentTime>0)playMusic()
+})
+function pick(){
  let roll=Math.random()*100
  const i=odds.findIndex(p=>(roll-=p)<0)
  const group=fortunes.filter(f=>f.rank===ranks[i])
  const f=group[Math.floor(Math.random()*group.length)],n=fortunes.indexOf(f)+1
  const power=[1,.75,.35,.25,.4,.55,.65,.88,1][i]
+ return {f,n,i,power}
+}
+function showOne({f,n,i},multiple){
+ $('batch').hidden=true
+ $('back').hidden=false
+ $('return').hidden=!multiple
+ draw(f,n,i)
+ if(!sheet.naturalWidth)sheet.onload=()=>draw(f,n,i)
+}
+$('return').onclick=()=>{$('batch').hidden=false;$('back').hidden=true}
+function showBatch(cards){
+ $('batch').hidden=false
+ $('grid').replaceChildren()
+ cards.forEach((entry,k)=>{
+  const {f,n,i}=entry
+  const btn=document.createElement('button')
+  btn.style.setProperty('--hue',colors[i])
+  btn.style.animationDelay=k*110+'ms'
+  btn.innerHTML='<span>第'+n+'番</span><div style="background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%"></div><b>'+f.rank+'</b>'
+  btn.onclick=()=>showOne(entry,true)
+  $('grid').append(btn)
+  setTimeout(()=>{if(!$('batch').hidden)window.sfx?.('tick',entry.power)},k*110)
+ })
+}
+function start(count=1){
+ if(busy)return
+ busy=true
+ sheet.onload=null
+ const cards=Array.from({length:count},pick)
+ const power=Math.max(...cards.map(entry=>entry.power))
+ music.volume=.11;playMusic()
+ $('batch').hidden=true
  $('back').hidden=true;$('front').hidden=false
  document.body.classList.add('busy')
  window.sfx?.('start',power)
@@ -67,27 +105,44 @@ function start(){
  cut.textContent=power===1?'超激震!!':power>.7?'激アツ!!':'開運招福'
  cut.classList.add('show')
  },2000)
- setTimeout(()=>{cut.classList.remove('show');$('pack').classList.add('split')},3500)
+ setTimeout(()=>{music.volume=0;cut.classList.remove('show');$('pack').classList.add('split')},3500)
  setTimeout(()=>{
  window.sfx?.('reveal',power)
  window.fx?.('burst',power)
  $('flash').classList.add('on')
- $('front').hidden=true;$('back').hidden=false
+ $('front').hidden=true
  document.body.classList.remove('busy');$('pack').classList.remove('split')
- draw(f,n,i)
- if(!sheet.naturalWidth)sheet.onload=()=>draw(f,n,i)
+ if(count===10)showBatch(cards)
+ else showOne(cards[0],false)
+ setTimeout(()=>music.volume=.33,640)
  setTimeout(()=>{$('flash').classList.remove('on');window.fx?.('result',power);busy=false},680)
  },4000)
 }
-for(const id of ['openPack','again','pack'])$(id).onclick=start
-let last=0
-card.onpointermove=e=>{
- const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
- card.style.setProperty('--x',x*100+'%');card.style.setProperty('--y',y*100+'%')
- if(!calm.checked)card.style.transform='rotateX('+(0.5-y)*32+'deg) rotateY('+(x-.5)*38+'deg)'
+for(const id of ['openPack','again','pack','next'])$(id).onclick=()=>start()
+document.querySelectorAll('.ten').forEach(btn=>btn.onclick=()=>start(10))
+let last=0,tx=0,ty=0,x=0,y=0,frame=0,prev=0
+function tilt(t){
+ const ease=1-Math.exp(-Math.min(48,t-prev)/75)
+ prev=t
+ x+=(tx-x)*ease;y+=(ty-y)*ease
+ card.style.setProperty('--x',50+x*48+'%')
+ card.style.setProperty('--y',50+y*48+'%')
+ card.style.transform='rotateX('+(-y*19)+'deg) rotateY('+(x*23)+'deg) scale('+(1+.04*Math.hypot(x,y))+')'
+ card.style.boxShadow=Array.from({length:6},(_,j)=> (-x*j)+'px '+(1-y)*j+'px 0 '+(j%2?'#bb751c':'#ffee91')).join(',')+', '+(-24*x)+'px '+(20-18*y)+'px 38px #120022cc,0 0 28px #ffbb44'
+ frame=Math.abs(tx-x)+Math.abs(ty-y)>.001?requestAnimationFrame(tilt):0
+}
+function moveCard(e){
+ if(calm.checked)return
+ const r=card.parentElement.getBoundingClientRect()
+ const clamp=v=>Math.max(-1,Math.min(1,v))
+ tx=clamp((e.clientX-r.left-r.width/2)*2/card.offsetWidth)
+ ty=clamp((e.clientY-r.top-card.offsetTop)*2/card.offsetHeight-1)
+ if(!frame)frame=requestAnimationFrame(tilt)
  if(performance.now()-last>320){window.sfx?.('tick',.3);last=performance.now()}
 }
-card.onpointerleave=card.onpointerup=()=>card.style.transform=''
+card.onpointerdown=e=>{card.setPointerCapture(e.pointerId);moveCard(e)}
+card.onpointermove=moveCard
+card.onpointerleave=card.onpointercancel=card.onpointerup=()=>{tx=ty=0;if(!frame)frame=requestAnimationFrame(tilt)}
 const lid=document.querySelector('.foil').cloneNode(true)
 lid.classList.add('lid')
 lid.setAttribute('aria-hidden','true')
@@ -98,20 +153,40 @@ reels.setAttribute('aria-hidden','true')
 document.body.append(reels)
 function spin(power){
  if(calm.checked)return
- const symbol=power===1?'7':power>.7?'5':'3'
- reels.innerHTML='<strong></strong>'.repeat(3)
- const t=performance.now()
- const timer=setInterval(()=>{
- const elapsed=performance.now()-t
- Array.from(reels.children).forEach((node,k)=>{
- if(elapsed>=(k+1)*500){
- node.textContent=symbol;node.className='locked'
- }else node.textContent=Math.floor(elapsed/62+k*4)%10
- })
- if(elapsed>=1980){clearInterval(timer);reels.replaceChildren()}
- },30)
+ const digit=()=>String(Math.floor(Math.random()*10))
+ const lucky=power===1?'7':power>.7?'5':'3'
+ let symbols=digit()+digit()+digit()
+ if(power===1||Math.random()<power*.32)symbols=lucky.repeat(3)
+ else if(new Set(symbols).size===1)symbols=symbols.slice(0,2)+((Number(symbols[2])+1)%10)
+ reels.innerHTML='<svg width="0" height="0" style="position:absolute;width:0"><defs>'+[
+ ['metal','#fffde8','#eda223','#fff9c6','#99510a','#fff774'],
+ ['ruby','#fff4ad','#ff3910','#fe0600','#890018','#fc4a00'],
+ ['ice','#faffff','#45edff','#027bff','#100a8a','#2abaff'],
+ ['violet','#ffedff','#ff56fa','#af12ff','#460087','#ff62de']
+ ].map(([id,...stops])=>'<linearGradient id="'+id+'" x2="0%" y2="100%">'+stops.map((color,i)=>'<stop offset="'+i*25+'%" stop-color="'+color+'"/>').join('')+'</linearGradient>').join('')+'</defs></svg>'
+ const bank=document.createElement('div')
+ bank.className='bank'
+ reels.append(bank)
+ function face(d){
+ const paint=d===7||d===5?'ruby':d%2?'violet':'ice'
+ const text=(stroke,w,dy,fill)=>'<text x="60" y="'+(121+dy)+'" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="1000" font-size="132" textLength="84" lengthAdjust="spacingAndGlyphs" stroke-linejoin="round" stroke="'+stroke+'" stroke-width="'+w+'" fill="'+fill+'">'+d+'</text>'
+ return '<svg viewBox="0 0 120 150"><g transform="skewX(-9) translate(11 0)">'+text('#13001a',21,5,'#240020')+text('#9c4809',17,4,'#ffe18c')+text('url(#metal)',14,0,'gold')+text('#64080e',5,0,'white')+text('#fffcce',1.5,0,'url(#'+paint+')')+'</g><path d="M92 10 L95 24 109 27 95 30 92 44 89 30 75 27 89 24Z" fill="white"/></svg>'
+ }
+ for(let k=0;k<3;k++){
+ const drum=document.createElement('div'),strip=document.createElement('div')
+ drum.className='drum';strip.className='strip'
+ drum.append(strip);bank.append(drum)
+ const steps=6+k*6
+ strip.innerHTML=Array.from({length:steps+1},(_,j)=>face((Number(symbols[k])+j)%10)).join('')
+ const duration=500*(k+1)
+ strip.animate([{transform:'translateY(-'+steps*100+'%)'},{transform:'translateY(0)'}],{duration,easing:'cubic-bezier(.26,.34,.74,1)'})
+ setTimeout(()=>{
+ drum.classList.add('lit')
+ strip.animate([{transform:'translateY(0)'},{transform:'translateY(8%)'},{transform:'translateY(-3%)'},{transform:'none'}],{duration:190})
+ },duration)
+ }
+ setTimeout(()=>reels.replaceChildren(),1990)
 }
-
 
 const glitter=document.createElement('canvas')
 glitter.className='stars'
@@ -143,3 +218,4 @@ function sparkle(t){
  }
 }
 requestAnimationFrame(sparkle)
+
