@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027年新春ドパガキおみくじ</title>
+<meta property="og:title" content="2027年新春ドパガキおみくじ">
+<meta property="og:description" content="未年の運試し！全150枚。Super大凶からHyper大吉まで、今年の一枚を引こう。">
+<meta property="og:image" content="https://kokuren333.github.io/dopagaki-2027/share.jpg">
+<meta property="og:url" content="https://kokuren333.github.io/dopagaki-2027/">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<body>
+<canvas id="fx"></canvas>
+<header><b>❀　2027 新春おみくじ</b><nav><button id="sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M15 8Q19 12 15 16M18 5Q25 12 18 19" stroke="currentColor" stroke-width="2" fill="none"/></svg><span>ON</span></button><button id="info" aria-label="遊び方と排出率">？</button></nav></header>
+<main>
+<section id="front">
+<button id="pack" aria-label="ドパガキおみくじを開封"><div class="foil"><img src="pack.webp" alt="2027 ドパガキおみくじ"><i></i></div></button>
+<div class="label">✦　全 150 種　✦</div>
+<button class="gold" id="openPack">パックを開ける <span>»</span></button>
+<small>音と光の演出があります</small>
+</section>
+<section id="back" hidden>
+<div id="card"><canvas width="840" height="1200" id="print"></canvas><i></i></div>
+<small>↔　カードをなぞって傾ける</small>
+<div class="row"><a id="share" target="_blank" rel="noopener">𝕏　結果をシェア</a><a id="save">画像保存</a></div>
+<button class="gold" id="again">もう一度引く <span>»</span></button>
+</section>
+</main>
+<div id="cut"></div><div id="flash"></div>
+<dialog><h2>新春ドパガキおみくじ</h2>パックを開けると、全150枚から1枚が出ます。何度でも無料で遊べます。カードを指やマウスでなぞると、光り方が変わります。<h3>運勢ごとの排出率</h3><div id="rates"></div><p>同じ運勢の中では各カードが等確率です。</p><label><input type="checkbox" id="calm"> 光と動きを控えめにする</label><button id="closeInfo">閉じる</button></dialog>
+<script src="fortunes.js"></script><script src="audio.js"></script><script src="gpu.js"></script><script src="app.js"></script>
