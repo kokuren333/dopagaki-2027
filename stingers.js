@@ -20,6 +20,29 @@
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {})
   }
+  // Decode only the selected cinematic effect during the first two reel beats.
+  const clips=new Map()
+  window.loadCue=index=>{
+    arm()
+    if(!ctx||clips.has(index))return
+    clips.set(index,null)
+    fetch('sfx/'+index+'.mp3').then(res=>{
+      if(!res.ok)throw new Error(res.status)
+      return res.arrayBuffer()
+    }).then(data=>ctx.decodeAudioData(data)).then(buffer=>clips.set(index,buffer))
+      .catch(()=>clips.delete(index))
+  }
+  window.playCue=index=>{
+    const buffer=clips.get(index)
+    if(!buffer||!ctx||muted)return false
+    const voice=ctx.createBufferSource()
+    voice.buffer=buffer
+    const level=ctx.createGain()
+    level.gain.value=.92
+    voice.connect(level).connect(output)
+    voice.start()
+    return true
+  }
   function hit(name, power = .7) {
     if (name === 'mute' || name === 'unmute') {
       muted = name === 'mute'

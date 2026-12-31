@@ -39,7 +39,46 @@
   const blackout=ix===0 || (power===1&&Math.random()<.28)
   const reverse=!blackout&&(ix===5 || Math.random()<.14)
   const freeze=!blackout&&(ix===9 || Math.random()<.12)
-  const times=blackout?[440,880,1620]:ix===8?[750,1120,1350]:ix===2?[460,840,1520]:[500,1000,1500]
+  // Reel stops, cut-in, pause after the strike. The countdown uses one clock.
+  const rhythms=[
+   [400,870,1620,2840,410],[310,690,1290,1510,290],
+   [480,820,2330,2580,620],[390,940,1560,1940,770],
+   [530,1140,1830,2400,890],[440,900,1480,2820,350],
+   [340,660,1020,1290,270],[490,970,1670,2030,520],
+   [260,490,760,980,200],[480,910,1530,2720,590],
+   [420,830,1250,1470,380],[400,850,2100,2420,710],
+   [380,730,1380,1960,820]
+  ]
+  const reprise=reverse&&!freeze
+  const pattern=blackout?0:freeze?9:reprise?5:ix
+  const [first,second,third,scene,gap]=rhythms[pattern]
+  const times=[first,second,third]
+  const quick=pattern===8||pattern===6
+  const interactive=!quick&&[0,2,4,5,9,10,12].includes(pattern)
+  const pause=scene+(interactive?1550:quick?1150:1340)
+  const duration=pause+gap
+  const pack=document.getElementById('pack')
+  pack.getAnimations({subtree:true}).forEach(anim=>{
+   if(['tear','drop','charge'].includes(anim.animationName))anim.playbackRate=3500/pause
+  })
+  if(pattern===2||pattern===11){
+   at(second+140,()=>{window.machineLevel(.06);music.volume=.025})
+   for(let t=second+350;t<third-90;t+=410)at(t,()=>{
+    sound('drum')
+    flare(document.querySelectorAll('.drum')[order.indexOf(2)],hue)
+   })
+  }
+  if(reprise){
+   at(1640,()=>{window.machineLevel(.04);music.volume=.02})
+   at(2030,()=>{
+    sound('reverse');fx('beam')
+    const strip=document.querySelectorAll('.strip')[order.indexOf(2)]
+    if(!strip||calm())return
+    const from=-(strip.children.length-1)*100
+    strip.animate([{transform:'translateY('+from+'%)'},{transform:'translateY('+(from+520)+'%)',offset:.36},{transform:'translateY('+from+'%)'}],{duration:610,easing:'ease-in-out'})
+   })
+   at(2640,()=>{sound('stamp');fx('ring')})
+  }
   const easing=ix===8?'cubic-bezier(.6,0,.87,.5)':reverse?'cubic-bezier(.16,.67,.48,.96)':'cubic-bezier(.26,.34,.74,1)'
   const body=document.body
   const gate=()=>{
@@ -51,7 +90,7 @@
    body.classList.remove('stopped','blackout')
    music.volume=.09
    if(!music.muted&&!document.hidden)music.play().catch(()=>{})
-   window.machineLevel(.32)
+   window.machineLevel(.21)
   }
   if(blackout)at(1180,()=>{
    gate()
@@ -59,7 +98,7 @@
    if(!calm())body.classList.add('blackout')
   })
   if(freeze)at(1570,()=>{gate();sound('freeze')})
-  if(blackout||freeze)at(1980,release)
+  if(blackout||freeze)at(scene-10,release)
   const flare=(node,color)=>{
    if(!node||calm())return
    const led=document.createElement('u')
@@ -78,6 +117,8 @@
   art.style.backgroundPosition='center '+pic*100/3+'%'
   seal.textContent=power===1?'極':count===10?'拾':'開'
   sound('arm')
+  const cue=blackout?0:ix
+  window.loadCue?.(cue)
   sound(alarm?'siren':'whoosh')
   fx(opening)
   stage.classList.add('intro')
@@ -99,17 +140,19 @@
   }))
   at(1510,()=>{
    if(freeze)stage.classList.add('frozen')
-   else if(reverse)sound('reverse')
+
   })
-  at(1990,()=>{
+  at(scene,()=>{
    stage.classList.remove('intro','frozen')
+   window.machineLevel(.21)
    stage.classList.add('scene')
-   fx(blackout?'rainbow':slam);sound(blackout?'boot':accent)
-   if(blackout){fx('ring');at(2160,()=>sound('jackpot'))}
-   else if(pic===1)at(2210,()=>{fx('coins');sound('rain')})
-   else if(pic===2)at(2310,()=>{fx('sakura');sound('shine')})
-   else if(pic===0)at(2180,()=>{fx('bolt');sound('crack')})
-   else at(2280,()=>{fx('comet');sound('laser')})
+   fx(blackout?'rainbow':slam)
+   if(!window.playCue?.(cue))sound(blackout?'boot':accent)
+   if(blackout){fx('ring');at(scene+170,()=>sound('jackpot'))}
+   else if(pic===1)at(scene+220,()=>{fx('coins');sound('rain')})
+   else if(pic===2)at(scene+320,()=>{fx('sakura');sound('shine')})
+   else if(pic===0)at(scene+190,()=>{fx('bolt');sound('crack')})
+   else at(scene+290,()=>{fx('comet');sound('laser')})
    if(freeze)sound('shatter')
   })
   let pushed=false
@@ -126,19 +169,22 @@
    if(!calm())navigator.vibrate?.(28)
   }
   push.onclick=press
-  at(2290,()=>stage.classList.add('ready'))
-  at(2930,()=>{stage.classList.remove('scene');sound('charge')})
-  at(3220,press)
-  at(3500,()=>{
+  if(interactive)at(scene+210,()=>stage.classList.add('ready'))
+  at(scene+940,()=>{stage.classList.remove('scene')})
+  if(!quick)at(pause-835,()=>sound('charge'))
+  at(pause-310,press)
+  at(pause,()=>{
+   window.machineLevel(0)
+   music.pause()
    stage.className='pause'
    if(freeze||power===1)stage.classList.add('dark')
   })
-  at(3990,()=>{
+  at(duration-10,()=>{
    stage.className=''
    fx(end)
    sound(power===1?'jackpot':end==='coins'?'rain':end==='glass'?'shatter':'shine')
   })
-  at(4350,()=>{if(power===1)fx('rainbow')})
-  return {order,reverse,freeze,times,easing}
+  at(duration+350,()=>{if(power===1)fx('rainbow')})
+  return {order,reverse,freeze,times,easing,scene,pause,duration}
  }
 })()

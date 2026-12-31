@@ -1,5 +1,11 @@
 ;(()=>{
- let finish
+ let finish,previous=-1
+ const patterns=[
+  [260,650,1010,1340,1630,1890,2120,2320,2500,3500],
+  [210,450,690,1320,1560,1800,2460,2700,2940,3900],
+  [240,430,620,810,1000,1720,1950,2180,2410,3070],
+  [300,740,1100,1380,1600,1800,2000,2210,2910,4130]
+ ]
  window.bonusShow=cards=>{
   finish?.()
   const grid=document.getElementById('grid'), batch=document.getElementById('batch')
@@ -35,10 +41,12 @@
   const order=buttons.map((_,k)=>k)
   const last=order.reduce((a,b)=>cards[a].power>cards[b].power?a:b)
   order.push(...order.splice(last,1))
+  previous=(previous+1+Math.floor(Math.random()*(patterns.length-1)))%patterns.length
+  const beats=patterns[previous]
   order.forEach((index,k)=>{
    const btn=buttons[index],{power}=cards[index]
    const finale=k===9
-   const time=finale?3420:340+k*302
+   const time=beats[k]
    btn.classList.add('sealed')
    btn.style.setProperty('--side',k%2?1:-1)
    const face=document.createElement('strong')
@@ -64,6 +72,6 @@
    })
    at(time+590,()=>settle(btn))
   })
-  at(4040,stop)
+  at(beats[9]+620,stop)
  }
 })()

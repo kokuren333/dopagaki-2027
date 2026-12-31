@@ -26,7 +26,7 @@
     master.gain.cancelScheduledValues(ctx.currentTime)
     master.gain.setTargetAtTime(muted?0:value,ctx.currentTime,.004)
   }
-  function play(action, power = .5) {
+  function play(action, power = .5, route) {
     if (action === 'mute' || action === 'unmute') {
       muted = action === 'mute'
       if (master) master.gain.setTargetAtTime(muted ? 0 : .72, ctx.currentTime, .007)
@@ -97,33 +97,18 @@
         sweep(.125 + i * .015 + rand() * .006, .038, 2000 + rand() * 6500,
               620, .19 + rand() * .19, 'noise', i / 14 - .8)
       }
-      for (let i = 1; i <= 3; i++) {
-        slam(i * .5, .63)
-        coin(i * .5, 960 + rand() * 150, .11, i % 2 ? -.45 : .45)
+      const stops=route?.times||[500,1000,1500]
+      stops.forEach((ms,i)=>{
+        slam(ms/1000,.55)
+        coin(ms/1000,960+rand()*150,.11,i%2?-.45:.45)
+      })
+      const len=stops[2]/1000-.22
+      for(let i=0;i<20;i++){
+        const x=i/20,t=.22+len*(1.6*x-.6*x*x)
+        sweep(t,.051,570+x*620,145,.18,'triangle',Math.sin(i*.5)*.6)
+        sweep(t,.035,4700,1200,.2,'noise')
       }
-      for (let i = 0; i < 24; i++) {
-        const x = i / 24
-        const t = .5 + 1.5 * (1.6 * x - .6 * x * x)
-        sweep(t, .051, 570 + x * 620, 145, .23, 'triangle', Math.sin(i * .5) * .6)
-        sweep(t, .035, 4700, 1200, .27, 'noise')
-      }
-      sweep(.5, 1.5, 105, 1040, .109, 'triangle', 0, 1.38)
-      sweep(1.25, .75, 300, 5800, .42, 'noise', 0, .689)
-      // Two-second cut-in. Sweep down against an accelerating lock.
-      slam(2, 1.25)
-      sweep(2, .83, 1850, 105, .215, 'sawtooth')
-      sweep(2, .76, 6400, 310, .58, 'noise')
-      for (let i = 0; i < 2; i++) {
-        sweep(2.03 + i * .07, .54, 580, 2170, .17, 'triangle', i ? -.6 : .6)
-      }
-      sweep(2.5, .989, 140, 1350 + 650 * p, .14, 'triangle', 0, .94)
-      sweep(2.5, .989, 220, 8800, .38, 'noise', 0, .94)
-      for (let i = 0; i < 16; i++) {
-        if (i < 8 && i % 2) continue
-        const t = 2.5 + i / 16
-        sweep(t, .054, 310, 67, .45)
-        sweep(t, .047, 2300 + 100 * i, 850, .205, 'triangle', i % 2 ? -.57 : .57)
-      }
+      sweep(.22,len,105,1040,.085,'triangle',0,len*.9)
     }
     if (action === 'reveal') {
       window.machineLevel(.65)
@@ -142,8 +127,8 @@
       }
     }
   }
-  window.sfx = (action, power) => {
-    try { play(action, power) } catch (error) { console.warn('Audio unavailable', error) }
+  window.sfx = (action, power, route) => {
+    try { play(action, power, route) } catch (error) { console.warn('Audio unavailable', error) }
   }
 })()
 

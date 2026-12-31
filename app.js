@@ -130,11 +130,11 @@ function start(count=1){
  $('batch').hidden=true
  $('back').hidden=true;$('front').hidden=false
  document.body.classList.add('busy')
- window.sfx?.('start',power)
  window.fx?.('charge',power)
  const route=window.rush(power,count,music)
+ window.sfx?.('start',power,route)
  spin(power,route)
- setTimeout(()=>{music.volume=0;$('pack').classList.add('split')},3500)
+ setTimeout(()=>{music.volume=0;$('pack').classList.add('split')},route.pause)
  setTimeout(()=>{
  window.sfx?.('reveal',power)
  window.fx?.('burst',power)
@@ -144,9 +144,9 @@ function start(count=1){
  busy=false
  if(count===10)showBatch(cards)
  else showOne(cards[0],false)
- setTimeout(()=>{if(!busy)music.volume=.33},640)
+ setTimeout(()=>{if(!busy){music.volume=.33;if(!document.hidden)playMusic()}},640)
  setTimeout(()=>{$('flash').classList.remove('on');if(!busy)window.fx?.('result',power)},680)
- },4000)
+ },route.duration)
 }
 for(const id of ['openPack','again','pack','next'])$(id).onclick=()=>start()
 document.querySelectorAll('.ten').forEach(btn=>{
@@ -226,7 +226,7 @@ function spin(power,route){
  strip.animate([{translate:'0 0'},{translate:'0 8%'},{translate:'0 -3%'},{translate:'0 0'}],{duration:190})
  },duration)
  }
- setTimeout(()=>reels.replaceChildren(),1990)
+ setTimeout(()=>reels.replaceChildren(),route.scene)
 }
 
 const glitter=document.createElement('canvas')
@@ -259,5 +259,7 @@ function sparkle(t){
  }
 }
 requestAnimationFrame(sparkle)
+
+
 
 
