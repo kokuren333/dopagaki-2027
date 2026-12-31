@@ -44,8 +44,24 @@ function draw(f,n,i){
  line('ラッキーアイテム　'+f.lucky,1110,35,hue)
  line('ドパガキおみくじ　◆　全150種',1153,26,'#805336')
  paper.setAttribute('aria-label',[n+'番',f.rank,f.title,f.poem,f.lucky].join('　'))
- $('save').href=paper.toDataURL()
- $('save').download='omikuji-'+n+'.png'
+ $('save').onclick=()=>{
+  const modal=$('photos'), img=$('photo')
+  img.src=paper.toDataURL('image/png')
+  const hint=$('hint'),native=$('native')
+  hint.textContent=matchMedia('(pointer:coarse)').matches?'画像を長押しして写真に保存':'画像を右クリックして保存'
+  native.hidden=true
+  modal.showModal()
+  paper.toBlob(blob=>{
+   if(!blob||!modal.open||!navigator.canShare)return
+   const data={files:[new File([blob],'omikuji-'+n+'.png',{type:'image/png'})]}
+   if(!navigator.canShare(data))return
+   native.hidden=false
+   native.onclick=()=>navigator.share(data).catch(err=>{
+    if(err.name!=='AbortError')hint.textContent='画像を長押しして保存してください'
+   })
+  })
+ }
+ $('dismiss').onclick=()=>$('photos').close()
  const text='第'+n+'番【'+f.rank+'】「'+f.title+'」\n'+f.poem.split('。')[0].slice(0,32)+'。\n#ドパガキおみくじ #おみくじ2027'
  $('share').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text,url:'https://kokuren333.github.io/dopagaki-2027/'})
 }
@@ -112,14 +128,20 @@ function start(count=1){
  $('flash').classList.add('on')
  $('front').hidden=true
  document.body.classList.remove('busy');$('pack').classList.remove('split')
+ busy=false
  if(count===10)showBatch(cards)
  else showOne(cards[0],false)
- setTimeout(()=>music.volume=.33,640)
- setTimeout(()=>{$('flash').classList.remove('on');window.fx?.('result',power);busy=false},680)
+ setTimeout(()=>{if(!busy)music.volume=.33},640)
+ setTimeout(()=>{$('flash').classList.remove('on');if(!busy)window.fx?.('result',power)},680)
  },4000)
 }
 for(const id of ['openPack','again','pack','next'])$(id).onclick=()=>start()
-document.querySelectorAll('.ten').forEach(btn=>btn.onclick=()=>start(10))
+document.querySelectorAll('.ten').forEach(btn=>{
+ btn.onclick=()=>start(10)
+ btn.addEventListener('pointerup',e=>{
+  if(e.pointerType==='touch'&&e.isPrimary&&btn.contains(document.elementFromPoint(e.clientX,e.clientY)))start(10)
+ })
+})
 let last=0,tx=0,ty=0,x=0,y=0,frame=0,prev=0
 function tilt(t){
  const ease=1-Math.exp(-Math.min(48,t-prev)/75)

@@ -78,3 +78,15 @@ dialog{width:min(90vw,390px);background:#210e30;color:white;border:2px solid gol
 #return{position:relative;z-index:2}
 @media(max-width:600px){#grid{width:min(86vw,40svh)}}
 @media(min-width:900px){.bank{padding:18px 14px}}
+main,section{perspective:none;transform-style:flat}
+#card{transform-style:flat}
+#back{perspective:960px}
+.choices{position:relative;z-index:4;isolation:isolate;pointer-events:auto}
+.choices button{pointer-events:auto;touch-action:manipulation;-webkit-appearance:none;appearance:none;user-select:none}
+main{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+#save,#photos button{border-radius:24px;line-height:40px;background:#160725;border:1px solid #ffdf9c;color:#fff;font-size:14px;flex:1}
+#photos{padding:12px;width:min(96vw,440px)}
+#photo{width:auto;height:auto;max-width:100%;max-height:68svh;margin:auto;touch-action:auto;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default;border-radius:4%}
+#photos button{padding:0 16px;margin:2px}
+#photos p{margin:10px auto}
+@media(max-height:740px) and (orientation:portrait){main{padding-top:60px}#grid{width:min(86vw,35svh)}#batch h2{margin:0}#batch p{margin:4px 0 10px}.label{margin-top:1svh}#pack{width:33svh}}
